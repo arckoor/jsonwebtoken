@@ -32,17 +32,17 @@ fn round_trip_sign_verification_pem_pkcs1() {
 
     for &alg in RSA_ALGORITHMS {
         let encrypted =
-            sign(b"hello world", &EncodingKey::from_pem(privkey_pem).unwrap(), alg).unwrap();
+            sign(b"hello world", &EncodingKey::from_bytes(privkey_pem).unwrap(), alg).unwrap();
 
         let is_valid =
-            verify(&encrypted, b"hello world", &DecodingKey::from_pem(pubkey_pem).unwrap(), alg)
+            verify(&encrypted, b"hello world", &DecodingKey::from_bytes(pubkey_pem).unwrap(), alg)
                 .unwrap();
         assert!(is_valid);
 
         let cert_is_valid = verify(
             &encrypted,
             b"hello world",
-            &DecodingKey::from_pem(certificate_pem).unwrap(),
+            &DecodingKey::from_bytes(certificate_pem).unwrap(),
             alg,
         )
         .unwrap();
@@ -59,17 +59,17 @@ fn round_trip_sign_verification_pem_pkcs8() {
 
     for &alg in RSA_ALGORITHMS {
         let encrypted =
-            sign(b"hello world", &EncodingKey::from_pem(privkey_pem).unwrap(), alg).unwrap();
+            sign(b"hello world", &EncodingKey::from_bytes(privkey_pem).unwrap(), alg).unwrap();
 
         let is_valid =
-            verify(&encrypted, b"hello world", &DecodingKey::from_pem(pubkey_pem).unwrap(), alg)
+            verify(&encrypted, b"hello world", &DecodingKey::from_bytes(pubkey_pem).unwrap(), alg)
                 .unwrap();
         assert!(is_valid);
 
         let cert_is_valid = verify(
             &encrypted,
             b"hello world",
-            &DecodingKey::from_pem(certificate_pem).unwrap(),
+            &DecodingKey::from_bytes(certificate_pem).unwrap(),
             alg,
         )
         .unwrap();
@@ -85,9 +85,9 @@ fn round_trip_sign_verification_der() {
 
     for &alg in RSA_ALGORITHMS {
         let encrypted =
-            sign(b"hello world", &EncodingKey::from_pkcs1(privkey_der).unwrap(), alg).unwrap();
+            sign(b"hello world", &EncodingKey::from_bytes(privkey_der).unwrap(), alg).unwrap();
         let is_valid =
-            verify(&encrypted, b"hello world", &DecodingKey::from_pkcs1(pubkey_der).unwrap(), alg)
+            verify(&encrypted, b"hello world", &DecodingKey::from_bytes(pubkey_der).unwrap(), alg)
                 .unwrap();
         assert!(is_valid);
     }
@@ -107,11 +107,11 @@ fn round_trip_claim() {
 
     for &alg in RSA_ALGORITHMS {
         let token =
-            encode(&Header::new(alg), &my_claims, &EncodingKey::from_pem(privkey_pem).unwrap())
+            encode(&Header::new(alg), &my_claims, &EncodingKey::from_bytes(privkey_pem).unwrap())
                 .unwrap();
         let token_data = decode::<Claims>(
             &token,
-            &DecodingKey::from_pem(pubkey_pem).unwrap(),
+            &DecodingKey::from_bytes(pubkey_pem).unwrap(),
             &Validation::new(alg),
         )
         .unwrap();
@@ -120,7 +120,7 @@ fn round_trip_claim() {
 
         let cert_token_data = decode::<Claims>(
             &token,
-            &DecodingKey::from_pem(certificate_pem).unwrap(),
+            &DecodingKey::from_bytes(certificate_pem).unwrap(),
             &Validation::new(alg),
         )
         .unwrap();
@@ -144,7 +144,7 @@ fn rsa_modulus_exponent() {
     let encrypted = encode(
         &Header::new(Algorithm::RS256),
         &my_claims,
-        &EncodingKey::from_pem(privkey).unwrap(),
+        &EncodingKey::from_bytes(privkey).unwrap(),
     )
     .unwrap();
     let res = decode::<Claims>(
@@ -179,7 +179,7 @@ fn rsa_jwk() {
     let encrypted = encode(
         &Header::new(Algorithm::RS256),
         &my_claims,
-        &EncodingKey::from_pem(privkey).unwrap(),
+        &EncodingKey::from_bytes(privkey).unwrap(),
     )
     .unwrap();
     let res = decode::<Claims>(
@@ -206,12 +206,12 @@ fn roundtrip_with_jwtio_example_jey() {
 
     for &alg in RSA_ALGORITHMS {
         let token =
-            encode(&Header::new(alg), &my_claims, &EncodingKey::from_pem(privkey_pem).unwrap())
+            encode(&Header::new(alg), &my_claims, &EncodingKey::from_bytes(privkey_pem).unwrap())
                 .unwrap();
 
         let token_data = decode::<Claims>(
             &token,
-            &DecodingKey::from_pem(pubkey_pem).unwrap(),
+            &DecodingKey::from_bytes(pubkey_pem).unwrap(),
             &Validation::new(alg),
         )
         .unwrap();
@@ -219,7 +219,7 @@ fn roundtrip_with_jwtio_example_jey() {
 
         let cert_token_data = decode::<Claims>(
             &token,
-            &DecodingKey::from_pem(certificate_pem).unwrap(),
+            &DecodingKey::from_bytes(certificate_pem).unwrap(),
             &Validation::new(alg),
         )
         .unwrap();
@@ -234,7 +234,7 @@ fn rsa_jwk_from_key() {
     use serde_json::json;
 
     let privkey = include_str!("private_rsa_key_pkcs8.pem");
-    let encoding_key = EncodingKey::from_pem(privkey).unwrap();
+    let encoding_key = EncodingKey::from_bytes(privkey).unwrap();
     let jwk = Jwk::from_encoding_key(&encoding_key, Algorithm::RS256).unwrap();
     assert_eq!(jwk, serde_json::from_value(json!({
         "kty": "RSA",

@@ -15,10 +15,10 @@ pub struct Claims {
 fn main() {
     let signing_key = SigningKey::generate(&mut rand::rng());
     let pkcs8 = signing_key.to_pkcs8_der().unwrap();
-    let encoding_key = EncodingKey::from_pkcs8(pkcs8.as_bytes()).unwrap();
+    let encoding_key = EncodingKey::from_bytes(pkcs8.as_bytes()).unwrap();
 
     let public_key = signing_key.verifying_key().to_public_key_der().unwrap();
-    let decoding_key = DecodingKey::from_spki(public_key).unwrap();
+    let decoding_key = DecodingKey::from_bytes(public_key).unwrap();
 
     let claims = Claims { sub: "test".to_string(), exp: get_current_timestamp() };
 
@@ -42,10 +42,10 @@ mod tests {
         fn new() -> Jot {
             let signing_key = SigningKey::generate(&mut rand::rng());
             let pkcs8 = signing_key.to_pkcs8_der().unwrap();
-            let encoding_key = EncodingKey::from_pkcs8(pkcs8.as_bytes()).unwrap();
+            let encoding_key = EncodingKey::from_bytes(pkcs8.as_bytes()).unwrap();
 
             let public_key = signing_key.verifying_key().to_public_key_der().unwrap();
-            let decoding_key = DecodingKey::from_spki(public_key).unwrap();
+            let decoding_key = DecodingKey::from_bytes(public_key).unwrap();
 
             Jot { encoding_key, decoding_key }
         }

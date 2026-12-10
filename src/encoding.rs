@@ -7,7 +7,7 @@ use crate::algorithms::AlgorithmFamily;
 use crate::crypto::CryptoProvider;
 use crate::errors::{ErrorKind, Result, new_error};
 use crate::header::Header;
-use crate::parsing::asn1::{decode_pem, decode_pkcs8, pkcs1_to_pkcs8};
+use crate::parsing::asn1::{decode_pem, decode_pkcs8, from_bytes, pkcs1_to_pkcs8};
 use crate::serialization::{b64_decode_ct, b64_decode_urlsafe_ct, b64_encode, b64_encode_part};
 
 /// A key to encode a JWT with. Can be a secret, a PEM-encoded key or a DER-encoded key.
@@ -49,6 +49,12 @@ impl EncodingKey {
             return Err(new_error(ErrorKind::InvalidKeyFormat));
         }
         Ok(EncodingKey { family: AlgorithmFamily::Hmac, content: out })
+    }
+
+    /// rtfm.
+    pub fn from_bytes(bytes: impl AsRef<[u8]>) -> Result<Self> {
+        let (family, der) = from_bytes(bytes.as_ref(), true)?;
+        Ok(EncodingKey { family, content: der })
     }
 
     /// Load a PKCS#1 encoded RSA private key. Prefer [`Self::from_pkcs8`].

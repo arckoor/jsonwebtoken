@@ -8,7 +8,7 @@ use crate::crypto::{CryptoProvider, JwtVerifier};
 use crate::errors::{ErrorKind, Result, new_error};
 use crate::header::Header;
 use crate::jwk::{AlgorithmParameters, Jwk};
-use crate::parsing::asn1::{decode_pem, decode_pkcs1, decode_spki};
+use crate::parsing::asn1::{decode_pem, decode_pkcs1, decode_spki, from_bytes};
 use crate::serialization::{
     DecodedJwtPartClaims, b64_decode, b64_decode_ct, b64_decode_urlsafe_ct,
 };
@@ -118,6 +118,12 @@ impl DecodingKey {
             return Err(new_error(ErrorKind::InvalidKeyFormat));
         }
         Ok(DecodingKey { family: AlgorithmFamily::Hmac, kind: DecodingKeyKind::SecretOrDer(out) })
+    }
+
+    /// rtfm.
+    pub fn from_bytes(bytes: impl AsRef<[u8]>) -> Result<Self> {
+        let (family, der) = from_bytes(bytes.as_ref(), false)?;
+        Ok(DecodingKey { family, kind: DecodingKeyKind::SecretOrDer(der) })
     }
 
     /// Load a PKCS#1 encoded RSA public key. Prefer [`Self::from_spki`].

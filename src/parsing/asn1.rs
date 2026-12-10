@@ -258,6 +258,8 @@ pub fn decode_certificate(der: &[u8]) -> Result<(AlgorithmFamily, Vec<u8>)> {
     decode_spki(spki)
 }
 
+const HEADER: &[u8] = b"-----BEGIN ";
+
 /// validates PEM and extracts DER bytes from it
 fn pem_extract_der(pem: &[u8], expect_privkey: bool) -> Result<(PemType, Vec<u8>)> {
     // remove newlines
@@ -268,7 +270,6 @@ fn pem_extract_der(pem: &[u8], expect_privkey: bool) -> Result<(PemType, Vec<u8>
             .collect::<Vec<u8>>(),
     );
 
-    const HEADER: &[u8] = b"-----BEGIN ";
     const TRAILER: &[u8] = b"-----END ";
     const DASHES: &[u8] = b"-----";
 
@@ -319,6 +320,27 @@ pub fn decode_pem(pem: &[u8], expect_privkey: bool) -> Result<(AlgorithmFamily, 
             PrivateType::Pkcs8 => Ok((decode_pkcs8(&der)?, der)),
         },
     }
+}
+
+pub fn from_bytes(bytes: &[u8], expect_privkey: bool) -> Result<(AlgorithmFamily, Vec<u8>)> {
+    if bytes.starts_with(HEADER) {
+        return decode_pem(bytes, expect_privkey);
+    }
+
+    if expect_privkey {
+        if let Ok(family) = decode_pkcs8(bytes) {
+            return Ok((family, bytes.to_vec()));
+        }
+        let der = pkcs1_to_pkcs8(bytes)?;
+        return Ok((AlgorithmFamily::Rsa, der));
+    }
+
+    if let Ok(res) = decode_spki(bytes) {
+        return Ok(res);
+    }
+
+    decode_pkcs1(bytes)?;
+    Ok((AlgorithmFamily::Rsa, bytes.to_vec()))
 }
 
 #[cfg(test)]

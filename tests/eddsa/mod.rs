@@ -23,11 +23,11 @@ fn round_trip_sign_verification_der() {
     let pubkey = include_bytes!("public_ed25519_key.der");
 
     let encrypted =
-        sign(b"hello world", &EncodingKey::from_pkcs8(privkey).unwrap(), Algorithm::EdDSA).unwrap();
+        sign(b"hello world", &EncodingKey::from_bytes(privkey).unwrap(), Algorithm::EdDSA).unwrap();
     let is_valid = verify(
         &encrypted,
         b"hello world",
-        &DecodingKey::from_spki(pubkey).unwrap(),
+        &DecodingKey::from_bytes(pubkey).unwrap(),
         Algorithm::EdDSA,
     )
     .unwrap();
@@ -40,12 +40,12 @@ fn round_trip_sign_verification_pem() {
     let privkey_pem = include_bytes!("private_ed25519_key.pem");
     let pubkey_pem = include_bytes!("public_ed25519_key.pem");
     let encrypted =
-        sign(b"hello world", &EncodingKey::from_pem(privkey_pem).unwrap(), Algorithm::EdDSA)
+        sign(b"hello world", &EncodingKey::from_bytes(privkey_pem).unwrap(), Algorithm::EdDSA)
             .unwrap();
     let is_valid = verify(
         &encrypted,
         b"hello world",
-        &DecodingKey::from_pem(pubkey_pem).unwrap(),
+        &DecodingKey::from_bytes(pubkey_pem).unwrap(),
         Algorithm::EdDSA,
     )
     .unwrap();
@@ -65,12 +65,12 @@ fn round_trip_claim() {
     let token = encode(
         &Header::new(Algorithm::EdDSA),
         &my_claims,
-        &EncodingKey::from_pem(privkey_pem).unwrap(),
+        &EncodingKey::from_bytes(privkey_pem).unwrap(),
     )
     .unwrap();
     let token_data = decode::<Claims>(
         &token,
-        &DecodingKey::from_pem(pubkey_pem).unwrap(),
+        &DecodingKey::from_bytes(pubkey_pem).unwrap(),
         &Validation::new(Algorithm::EdDSA),
     )
     .unwrap();
@@ -91,7 +91,7 @@ fn ed_x() {
     let encrypted = encode(
         &Header::new(Algorithm::EdDSA),
         &my_claims,
-        &EncodingKey::from_pem(privkey).unwrap(),
+        &EncodingKey::from_bytes(privkey).unwrap(),
     )
     .unwrap();
     let res = decode::<Claims>(
@@ -127,7 +127,7 @@ fn ed_jwk() {
     let encrypted = encode(
         &Header::new(Algorithm::EdDSA),
         &my_claims,
-        &EncodingKey::from_pem(privkey).unwrap(),
+        &EncodingKey::from_bytes(privkey).unwrap(),
     )
     .unwrap();
     let res = decode::<Claims>(
@@ -145,7 +145,7 @@ fn ed_jwk_from_ed25519_key() {
     use serde_json::json;
 
     let privkey_pem = include_bytes!("private_ed25519_key.pem");
-    let encoding_key = EncodingKey::from_pem(privkey_pem).unwrap();
+    let encoding_key = EncodingKey::from_bytes(privkey_pem).unwrap();
 
     let jwk = Jwk::from_encoding_key(&encoding_key, Algorithm::EdDSA).unwrap();
 
@@ -168,7 +168,7 @@ fn ed_jwk_from_ed25519_der_key() {
     use serde_json::json;
 
     let privkey_der = include_bytes!("private_ed25519_key.der");
-    let encoding_key = EncodingKey::from_pkcs8(privkey_der).unwrap();
+    let encoding_key = EncodingKey::from_bytes(privkey_der).unwrap();
 
     let jwk = Jwk::from_encoding_key(&encoding_key, Algorithm::EdDSA).unwrap();
 
@@ -191,7 +191,7 @@ fn ed_jwk_from_ed25519_pkcs8_v2_key() {
     use serde_json::json;
 
     let privkey_der = include_bytes!("private_ed25519_key_pkcs8v2.pem");
-    let encoding_key = EncodingKey::from_pem(privkey_der).unwrap();
+    let encoding_key = EncodingKey::from_bytes(privkey_der).unwrap();
 
     let jwk = Jwk::from_encoding_key(&encoding_key, Algorithm::EdDSA).unwrap();
 
@@ -212,7 +212,7 @@ fn ed_jwk_from_ed25519_pkcs8_v2_key() {
 fn ed_jwk_from_ed448_key() {
     let privkey_pem = include_bytes!("private_ed448_key.pem");
     assert_eq!(
-        EncodingKey::from_pem(privkey_pem).unwrap_err().into_kind(),
+        EncodingKey::from_bytes(privkey_pem).unwrap_err().into_kind(),
         ErrorKind::InvalidAlgorithm
     );
 }

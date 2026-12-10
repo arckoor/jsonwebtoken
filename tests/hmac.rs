@@ -244,7 +244,7 @@ fn decode_token_wrong_key_family() {
     let token = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiJiQGIuY29tIiwiY29tcGFueSI6IkFDTUUiLCJleHAiOjI1MzI1MjQ4OTF9.9r56oF7ZliOBlOAyiOFperTGxBtPykRQiWNFxhDCW98";
     let claims = decode::<Claims>(
         token,
-        &DecodingKey::from_pem(include_bytes!("rsa/public_rsa_key_pkcs1.pem")).unwrap(),
+        &DecodingKey::from_bytes(include_bytes!("rsa/public_rsa_key_pkcs1.pem")).unwrap(),
         &Validation::new(Algorithm::HS256),
     );
     assert_eq!(claims.unwrap_err().into_kind(), ErrorKind::InvalidKeyFormat);
@@ -261,7 +261,7 @@ fn encode_wrong_alg_family() {
     let claims = encode(
         &Header::default(),
         &my_claims,
-        &EncodingKey::from_pem(include_bytes!("rsa/private_rsa_key_pkcs1.pem")).unwrap(),
+        &EncodingKey::from_bytes(include_bytes!("rsa/private_rsa_key_pkcs1.pem")).unwrap(),
     );
     assert_eq!(claims.unwrap_err().into_kind(), ErrorKind::InvalidAlgorithm);
 }

@@ -22,11 +22,11 @@ fn round_trip_sign_verification_der() {
     let pubkey = include_bytes!("public_ecdsa_key.der");
 
     let encrypted =
-        sign(b"hello world", &EncodingKey::from_pkcs8(privkey).unwrap(), Algorithm::ES256).unwrap();
+        sign(b"hello world", &EncodingKey::from_bytes(privkey).unwrap(), Algorithm::ES256).unwrap();
     let is_valid = verify(
         &encrypted,
         b"hello world",
-        &DecodingKey::from_spki(pubkey).unwrap(),
+        &DecodingKey::from_bytes(pubkey).unwrap(),
         Algorithm::ES256,
     )
     .unwrap();
@@ -39,12 +39,12 @@ fn round_trip_sign_verification_pem() {
     let privkey_pem = include_bytes!("private_ecdsa_key.pem");
     let pubkey_pem = include_bytes!("public_ecdsa_key.pem");
     let encrypted =
-        sign(b"hello world", &EncodingKey::from_pem(privkey_pem).unwrap(), Algorithm::ES256)
+        sign(b"hello world", &EncodingKey::from_bytes(privkey_pem).unwrap(), Algorithm::ES256)
             .unwrap();
     let is_valid = verify(
         &encrypted,
         b"hello world",
-        &DecodingKey::from_pem(pubkey_pem).unwrap(),
+        &DecodingKey::from_bytes(pubkey_pem).unwrap(),
         Algorithm::ES256,
     )
     .unwrap();
@@ -64,12 +64,12 @@ fn round_trip_claim() {
     let token = encode(
         &Header::new(Algorithm::ES256),
         &my_claims,
-        &EncodingKey::from_pem(privkey_pem).unwrap(),
+        &EncodingKey::from_bytes(privkey_pem).unwrap(),
     )
     .unwrap();
     let token_data = decode::<Claims>(
         &token,
-        &DecodingKey::from_pem(pubkey_pem).unwrap(),
+        &DecodingKey::from_bytes(pubkey_pem).unwrap(),
         &Validation::new(Algorithm::ES256),
     )
     .unwrap();
@@ -91,7 +91,7 @@ fn ec_x_y() {
     let encrypted = encode(
         &Header::new(Algorithm::ES256),
         &my_claims,
-        &EncodingKey::from_pem(privkey).unwrap(),
+        &EncodingKey::from_bytes(privkey).unwrap(),
     )
     .unwrap();
     let res = decode::<Claims>(
@@ -128,7 +128,7 @@ fn ed_jwk() {
     let encrypted = encode(
         &Header::new(Algorithm::ES256),
         &my_claims,
-        &EncodingKey::from_pem(privkey).unwrap(),
+        &EncodingKey::from_bytes(privkey).unwrap(),
     )
     .unwrap();
     let res = decode::<Claims>(
@@ -154,12 +154,12 @@ fn roundtrip_with_jwtio_example() {
     let token = encode(
         &Header::new(Algorithm::ES384),
         &my_claims,
-        &EncodingKey::from_pem(privkey_pem).unwrap(),
+        &EncodingKey::from_bytes(privkey_pem).unwrap(),
     )
     .unwrap();
     let token_data = decode::<Claims>(
         &token,
-        &DecodingKey::from_pem(pubkey_pem).unwrap(),
+        &DecodingKey::from_bytes(pubkey_pem).unwrap(),
         &Validation::new(Algorithm::ES384),
     )
     .unwrap();
@@ -173,7 +173,7 @@ fn ec_jwk_from_key() {
     use serde_json::json;
 
     let privkey = include_str!("private_ecdsa_key.pem");
-    let encoding_key = EncodingKey::from_pem(privkey).unwrap();
+    let encoding_key = EncodingKey::from_bytes(privkey).unwrap();
     let jwk = Jwk::from_encoding_key(&encoding_key, Algorithm::ES256).unwrap();
     assert_eq!(
         jwk,
